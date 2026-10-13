@@ -4,26 +4,26 @@ import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, ShieldCheck, Arrow
 
 const portfolioSites = [
   {
-    title: "O Poder Diário",
-    category: "Landing Page de Vendas",
-    url: "opoderdiario.com.br",
-    fullUrl: "https://www.opoderdiario.com.br/",
-    description: "Página de alta conversão focada em desenvolvimento pessoal e espiritualidade, estruturada para captura de leads e vendas.",
-    image: "https://lh3.googleusercontent.com/d/1X_IYRPHW9Idfn8TSazqr2vYYM6q51lSz",
-    gradient: "from-blue-500/10 via-blue-600/5 to-transparent"
+    title: "Guiga Tech",
+    category: "Página de vendas",
+    url: "guigatech.com.br",
+    fullUrl: "https://www.guigatech.com.br/",
+    description: "Layout de alto impacto visual focado em produtos de tecnologia, projetado para atrair público qualificado e aumentar o faturamento.",
+    image: "https://lh3.googleusercontent.com/d/1NT9hHVV-y_Wi4L3qGJGTim3Q-W3qEDG3",
+    gradient: "from-slate-500/10 via-slate-600/5 to-transparent"
   },
   {
-    title: "As Partes de Mim",
-    category: "Landing Page de Livro",
-    url: "opoderdiario.com.br/aspartesdemim",
-    fullUrl: "https://www.opoderdiario.com.br/aspartesdemim",
-    description: "Landing page dedicada e minimalista para lançamento de livro, otimizada para envolver o leitor e maximizar vendas.",
-    image: "https://lh3.googleusercontent.com/d/1M2T_zvnZIawq6eufEkj3jmsnUD6e3Jew",
-    gradient: "from-indigo-500/10 via-indigo-600/5 to-transparent"
+    title: "Empreenda com Imãs",
+    category: "Página de vendas",
+    url: "empreendacomimas.com.br",
+    fullUrl: "https://www.empreendacomimas.com.br/",
+    description: "Página de vendas estratégica desenvolvida para o curso Empreenda com Imãs, focada em alta conversão e valorização do produto.",
+    image: "https://lh3.googleusercontent.com/d/1R2St94sPq7Pitw5L9x0Pf9z7MX3L5TGo",
+    gradient: "from-emerald-500/10 via-emerald-600/5 to-transparent"
   },
   {
     title: "Isabelly Mariano",
-    category: "Site Institucional",
+    category: "Página de vendas",
     url: "isabellymariano.com.br",
     fullUrl: "https://www.isabellymariano.com.br/",
     description: "Site profissional focado no posicionamento de marca, captando clientes com um design elegante e layout focado em conversão.",
@@ -32,7 +32,7 @@ const portfolioSites = [
   },
   {
     title: "Vícios de Pipoca",
-    category: "Landing Page de Vendas",
+    category: "Página de vendas",
     url: "viciosdepipoca.com.br",
     fullUrl: "https://viciosdepipoca.com.br/",
     description: "Portal moderno de entretenimento e cultura pop com design imersivo focado em engajamento, retenção e monetização qualificada.",
@@ -40,17 +40,17 @@ const portfolioSites = [
     gradient: "from-rose-500/10 via-rose-600/5 to-transparent"
   },
   {
-    title: "Doces da Naty - Mentoria",
-    category: "Landing Page de Mentoria",
-    url: "mentoria.cursodocesdanaty.com.br",
-    fullUrl: "https://mentoria.cursodocesdanaty.com.br/",
-    description: "Página focada em conversão para mentoria premium, destacando autoridade e resultados.",
-    image: "https://lh3.googleusercontent.com/d/1DTpOE4s7344dIke9DTWN-dUoBH5p_seK",
-    gradient: "from-pink-500/10 via-pink-600/5 to-transparent"
+    title: "Impulso Musical",
+    category: "Página de vendas",
+    url: "impulsomusical.com.br",
+    fullUrl: "https://www.impulsomusical.com.br/",
+    description: "Interface vibrante de alta performance em modo escuro com contrastes neon, desenvolvida para conectar e converter futuros músicos.",
+    image: "https://lh3.googleusercontent.com/d/1pdpcKpiTpNHJQnH5ulUvG4U7sPrWjfme",
+    gradient: "from-indigo-500/10 via-indigo-600/5 to-transparent"
   },
   {
     title: "Mentoria Doces da Naty",
-    category: "Landing Page de Alta Conversão",
+    category: "Página de vendas",
     url: "cursodocesdanaty.com.br",
     fullUrl: "https://www.cursodocesdanaty.com.br/",
     description: "Layout delicado em tons pastel e acabamentos dourados, estruturado cientificamente para escalar a venda de treinamentos de confeitaria.",
@@ -58,17 +58,35 @@ const portfolioSites = [
     gradient: "from-pink-500/10 via-pink-600/5 to-transparent"
   },
   {
-    title: "Guiga Tech",
-    category: "Landing Page de Vendas",
-    url: "guigatech.com.br",
-    fullUrl: "https://www.guigatech.com.br/",
-    description: "Layout de alto impacto visual focado em produtos de tecnologia, projetado para atrair público qualificado e aumentar o faturamento.",
-    image: "https://lh3.googleusercontent.com/d/1NT9hHVV-y_Wi4L3qGJGTim3Q-W3qEDG3",
-    gradient: "from-slate-500/10 via-slate-600/5 to-transparent"
+    title: "As Partes de Mim",
+    category: "Página de vendas",
+    url: "opoderdiario.com.br/aspartesdemim",
+    fullUrl: "https://www.opoderdiario.com.br/aspartesdemim",
+    description: "Landing page dedicada e minimalista para lançamento de livro, otimizada para envolver o leitor e maximizar vendas.",
+    image: "https://lh3.googleusercontent.com/d/1M2T_zvnZIawq6eufEkj3jmsnUD6e3Jew",
+    gradient: "from-indigo-500/10 via-indigo-600/5 to-transparent"
+  },
+  {
+    title: "Doces da Naty - Mentoria",
+    category: "Página de vendas",
+    url: "mentoria.cursodocesdanaty.com.br",
+    fullUrl: "https://mentoria.cursodocesdanaty.com.br/",
+    description: "Página focada em conversão para mentoria premium, destacando autoridade e resultados.",
+    image: "https://lh3.googleusercontent.com/d/1DTpOE4s7344dIke9DTWN-dUoBH5p_seK",
+    gradient: "from-pink-500/10 via-pink-600/5 to-transparent"
+  },
+  {
+    title: "O Poder Diário",
+    category: "Site estilo Link in Bio",
+    url: "opoderdiario.com.br",
+    fullUrl: "https://www.opoderdiario.com.br/",
+    description: "Página de alta conversão focada em desenvolvimento pessoal e espiritualidade, estruturada para captura de leads e vendas.",
+    image: "https://lh3.googleusercontent.com/d/1X_IYRPHW9Idfn8TSazqr2vYYM6q51lSz",
+    gradient: "from-blue-500/10 via-blue-600/5 to-transparent"
   },
   {
     title: "Visualização Não Dá Dinheiro",
-    category: "Landing Page de Vendas",
+    category: "Página de vendas",
     url: "visualizacaonaodadinheiro.com.br",
     fullUrl: "https://www.visualizacaonaodadinheiro.com.br/",
     description: "Página de vendas direta e de alta conversão para infoprodutos, focada em transformar seguidores em clientes rentáveis.",
@@ -81,7 +99,7 @@ const portfolioSites = [
     url: "cacaprecodorocha.com.br",
     fullUrl: "https://www.cacaprecodorocha.com.br/",
     description: "Plataforma focada em ofertas e promoções com layout otimizado para gerar urgência e aumentar as conversões diárias.",
-    image: "https://lh3.googleusercontent.com/d/14bW8FBahf01qnm8Ed8g4OmnJOVgEWMOt",
+    image: "https://lh3.googleusercontent.com/d/1cpU6TSTC_lkd505nEyQ4VAJFdI2BljFw",
     gradient: "from-green-500/10 via-green-600/5 to-transparent"
   },
   {
@@ -110,15 +128,6 @@ const portfolioSites = [
     description: "Design clássico premium com tons de carvão e bronze, focado em alta captação de agendamentos com carregamento ultrarrápido.",
     image: "https://lh3.googleusercontent.com/d/1ZRcORmV_gI5r8ExCA2pIT8Hxvw2fRfZA",
     gradient: "from-amber-500/10 via-amber-600/5 to-transparent"
-  },
-  {
-    title: "Impulso Musical",
-    category: "Landing Page de Vendas",
-    url: "impulsomusical.com.br",
-    fullUrl: "https://www.impulsomusical.com.br/",
-    description: "Interface vibrante de alta performance em modo escuro com contrastes neon, desenvolvida para conectar e converter futuros músicos.",
-    image: "https://lh3.googleusercontent.com/d/1pdpcKpiTpNHJQnH5ulUvG4U7sPrWjfme",
-    gradient: "from-indigo-500/10 via-indigo-600/5 to-transparent"
   }
 ];
 

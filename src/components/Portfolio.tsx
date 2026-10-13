@@ -2,24 +2,24 @@ import { ArrowUpRight } from 'lucide-react';
 
 const projects = [
   {
-    title: 'O Poder Diário',
-    category: 'Landing Page de Vendas',
-    image: 'https://lh3.googleusercontent.com/d/1X_IYRPHW9Idfn8TSazqr2vYYM6q51lSz',
-    url: 'opoderdiario.com.br',
-    fullUrl: 'https://www.opoderdiario.com.br/',
-    description: 'Página de alta conversão focada em desenvolvimento pessoal e espiritualidade, estruturada para captura de leads e vendas.'
+    title: 'Guiga Tech',
+    category: 'Página de vendas',
+    image: 'https://lh3.googleusercontent.com/d/1NT9hHVV-y_Wi4L3qGJGTim3Q-W3qEDG3',
+    url: 'guigatech.com.br',
+    fullUrl: 'https://www.guigatech.com.br/',
+    description: 'Layout de alto impacto visual focado em produtos de tecnologia, projetado para atrair público qualificado e aumentar o faturamento.'
   },
   {
-    title: 'As Partes de Mim',
-    category: 'Landing Page de Livro',
-    image: 'https://lh3.googleusercontent.com/d/1M2T_zvnZIawq6eufEkj3jmsnUD6e3Jew',
-    url: 'opoderdiario.com.br/aspartesdemim',
-    fullUrl: 'https://www.opoderdiario.com.br/aspartesdemim',
-    description: 'Landing page dedicada e minimalista para lançamento de livro, otimizada para envolver o leitor e maximizar vendas.'
+    title: 'Empreenda com Imãs',
+    category: 'Página de vendas',
+    image: 'https://lh3.googleusercontent.com/d/1R2St94sPq7Pitw5L9x0Pf9z7MX3L5TGo',
+    url: 'empreendacomimas.com.br',
+    fullUrl: 'https://www.empreendacomimas.com.br/',
+    description: 'Página de vendas estratégica desenvolvida para o curso Empreenda com Imãs, focada em alta conversão e valorização do produto.'
   },
   {
     title: 'Isabelly Mariano',
-    category: 'Site Institucional',
+    category: 'Página de vendas',
     image: 'https://lh3.googleusercontent.com/d/1LZkxWC5b15fwYZlGvG9K2ys4lgpkbSCh',
     url: 'isabellymariano.com.br',
     fullUrl: 'https://www.isabellymariano.com.br/',
@@ -27,39 +27,55 @@ const projects = [
   },
   {
     title: 'Vícios de Pipoca',
-    category: 'Landing Page de Vendas',
+    category: 'Página de vendas',
     image: 'https://lh3.googleusercontent.com/d/1kJTehz7DUisMq_vzwTo8gcFGDe_0iiEL',
     url: 'viciosdepipoca.com.br',
     fullUrl: 'https://viciosdepipoca.com.br/',
     description: 'Portal moderno de entretenimento e cultura pop com design imersivo focado em engajamento, retenção e monetização qualificada.'
   },
   {
-    title: 'Doces da Naty - Mentoria',
-    category: 'Landing Page de Mentoria',
-    image: 'https://lh3.googleusercontent.com/d/1DTpOE4s7344dIke9DTWN-dUoBH5p_seK',
-    url: 'mentoria.cursodocesdanaty.com.br',
-    fullUrl: 'https://mentoria.cursodocesdanaty.com.br/',
-    description: 'Página focada em conversão para mentoria premium, destacando autoridade e resultados.'
+    title: 'Impulso Musical',
+    category: 'Página de vendas',
+    image: 'https://lh3.googleusercontent.com/d/1pdpcKpiTpNHJQnH5ulUvG4U7sPrWjfme',
+    url: 'impulsomusical.com.br',
+    fullUrl: 'https://www.impulsomusical.com.br/',
+    description: 'Página de vendas em modo escuro com visual moderno e dinâmico, estruturado para captar novos alunos e conectar estudantes de música à plataforma.'
   },
   {
     title: 'Mentoria Doces da Naty',
-    category: 'Landing Page de Alta Conversão',
+    category: 'Página de vendas',
     image: 'https://lh3.googleusercontent.com/d/11WxskkKzDNDMWd4qRICJfwUiISvpev6i',
     url: 'cursodocesdanaty.com.br',
     fullUrl: 'https://www.cursodocesdanaty.com.br/',
     description: 'Landing Page elegante e sofisticada desenvolvida para o lançamento de cursos de confeitaria. Design focado em desejo visual e facilidade de inscrição.'
   },
   {
-    title: 'Guiga Tech',
-    category: 'Landing Page de Vendas',
-    image: 'https://lh3.googleusercontent.com/d/1NT9hHVV-y_Wi4L3qGJGTim3Q-W3qEDG3',
-    url: 'guigatech.com.br',
-    fullUrl: 'https://www.guigatech.com.br/',
-    description: 'Layout de alto impacto visual focado em produtos de tecnologia, projetado para atrair público qualificado e aumentar o faturamento.'
+    title: 'As Partes de Mim',
+    category: 'Página de vendas',
+    image: 'https://lh3.googleusercontent.com/d/1M2T_zvnZIawq6eufEkj3jmsnUD6e3Jew',
+    url: 'opoderdiario.com.br/aspartesdemim',
+    fullUrl: 'https://www.opoderdiario.com.br/aspartesdemim',
+    description: 'Landing page dedicada e minimalista para lançamento de livro, otimizada para envolver o leitor e maximizar vendas.'
+  },
+  {
+    title: 'Doces da Naty - Mentoria',
+    category: 'Página de vendas',
+    image: 'https://lh3.googleusercontent.com/d/1DTpOE4s7344dIke9DTWN-dUoBH5p_seK',
+    url: 'mentoria.cursodocesdanaty.com.br',
+    fullUrl: 'https://mentoria.cursodocesdanaty.com.br/',
+    description: 'Página focada em conversão para mentoria premium, destacando autoridade e resultados.'
+  },
+  {
+    title: 'O Poder Diário',
+    category: 'Site estilo Link in Bio',
+    image: 'https://lh3.googleusercontent.com/d/1X_IYRPHW9Idfn8TSazqr2vYYM6q51lSz',
+    url: 'opoderdiario.com.br',
+    fullUrl: 'https://www.opoderdiario.com.br/',
+    description: 'Página de alta conversão focada em desenvolvimento pessoal e espiritualidade, estruturada para captura de leads e vendas.'
   },
   {
     title: 'Visualização Não Dá Dinheiro',
-    category: 'Landing Page de Vendas',
+    category: 'Página de vendas',
     image: 'https://lh3.googleusercontent.com/d/11YBR8ric8e8eci0Ge-0nDe9n5WH0s9h0',
     url: 'visualizacaonaodadinheiro.com.br',
     fullUrl: 'https://www.visualizacaonaodadinheiro.com.br/',
@@ -68,7 +84,7 @@ const projects = [
   {
     title: 'Caça Preço do Rocha',
     category: 'Site estilo Link in Bio',
-    image: 'https://lh3.googleusercontent.com/d/14bW8FBahf01qnm8Ed8g4OmnJOVgEWMOt',
+    image: 'https://lh3.googleusercontent.com/d/1cpU6TSTC_lkd505nEyQ4VAJFdI2BljFw',
     url: 'cacaprecodorocha.com.br',
     fullUrl: 'https://www.cacaprecodorocha.com.br/',
     description: 'Plataforma focada em ofertas e promoções com layout otimizado para gerar urgência e aumentar as conversões diárias.'
@@ -96,14 +112,6 @@ const projects = [
     url: 'barbeariaseutom.com.br',
     fullUrl: 'https://barbeariaseutom.com.br/',
     description: 'Landing page comercial minimalista com foco em agendamento rápido de serviços. Criada para elevar o ticket médio e fidelizar clientes da região.'
-  },
-  {
-    title: 'Impulso Musical',
-    category: 'Landing Page de Vendas',
-    image: 'https://lh3.googleusercontent.com/d/1pdpcKpiTpNHJQnH5ulUvG4U7sPrWjfme',
-    url: 'impulsomusical.com.br',
-    fullUrl: 'https://www.impulsomusical.com.br/',
-    description: 'Página de vendas em modo escuro com visual moderno e dinâmico, estruturado para captar novos alunos e conectar estudantes de música à plataforma.'
   }
 ];
 

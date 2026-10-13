@@ -1,4 +1,4 @@
-import { Monitor, Briefcase, Zap } from 'lucide-react';
+import { Monitor, Briefcase, Zap, Target, Smartphone } from 'lucide-react';
 
 const services = [
   {
@@ -7,9 +7,19 @@ const services = [
     icon: Zap,
   },
   {
+    title: 'Páginas de captura',
+    description: 'Estrutura estratégica e de alta conversão para captura de leads qualificados, cadastros e lançamentos.',
+    icon: Target,
+  },
+  {
     title: 'Sites Institucionais',
     description: 'Uma estrutura imponente que transmite segurança, credibilidade e profissionalismo para fechar contratos de maior valor.',
     icon: Monitor,
+  },
+  {
+    title: 'Sites link na bio',
+    description: 'Página personalizada, rápida e otimizada para mobile que centraliza todos os seus links e converte seus seguidores.',
+    icon: Smartphone,
   },
   {
     title: 'Catálogos e Portfólios Digitais',
@@ -35,7 +45,9 @@ export default function Services() {
             return (
               <div
                 key={index}
-                className="group p-4 md:p-8 rounded-xl md:rounded-2xl border border-zinc-100 bg-zinc-50 hover:bg-white hover:shadow-xl hover:shadow-zinc-200/40 hover:-translate-y-1 transition-all duration-300 animate-fadeIn"
+                className={`group p-4 md:p-8 rounded-xl md:rounded-2xl border border-zinc-100 bg-zinc-50 hover:bg-white hover:shadow-xl hover:shadow-zinc-200/40 hover:-translate-y-1 transition-all duration-300 animate-fadeIn ${
+                  index === services.length - 1 ? 'col-span-2 lg:col-span-1' : ''
+                }`}
               >
                 <div className="w-8 h-8 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3 md:mb-6 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all">
                   <Icon className="w-4 h-4 md:w-6 md:h-6" strokeWidth={2} />
