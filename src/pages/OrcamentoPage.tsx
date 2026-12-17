@@ -51,6 +51,126 @@ const WORKFLOW_STEPS = [
   },
 ];
 
+interface PlanFeature {
+  lead: string;
+  detail?: string;
+}
+
+interface MaintenancePlan {
+  id: string;
+  name: string;
+  kicker: string;
+  description: string;
+  price: string;
+  period: string;
+  highlighted?: boolean;
+  features: PlanFeature[];
+  ctaLabel: string;
+}
+
+const MAINTENANCE_PLANS: MaintenancePlan[] = [
+  {
+    id: 'start',
+    name: 'Start',
+    kicker: 'Manutenção e Segurança',
+    description:
+      'Ideal para quem quer garantir alta conversão, velocidade e links sempre ativos sem se preocupar com a parte técnica.',
+    price: 'R$ 149,00',
+    period: '/ mês',
+    ctaLabel: 'Escolher Plano Start',
+    features: [
+      {
+        lead: 'Suporte & Manutenção Técnica:',
+        detail:
+          'Acompanhamento contínuo para garantir que seu site fique 100% online e sem falhas.',
+      },
+      {
+        lead: 'Ajustes de Copy e Oferta:',
+        detail:
+          'Alterações rápidas em textos, preços, ofertas de bônus, datas e contadores de escassez.',
+      },
+      {
+        lead: 'Otimização de Velocidade & Links:',
+        detail:
+          'Monitoramento do carregamento no celular e checagem periódica dos botões de checkout/WhatsApp.',
+      },
+      {
+        lead: 'Relatório Mensal:',
+        detail: 'Análise simples do desempenho técnico da página.',
+      },
+      {
+        lead: 'Desconto de 30%',
+        detail: 'em qualquer nova página.',
+      },
+    ],
+  },
+  {
+    id: 'essencial',
+    name: 'Essencial',
+    kicker: 'Mais escolhido · Tráfego e Conversão',
+    description:
+      'Ideal para quem roda anúncios ativos e precisa de novas estruturas de captura e otimização constante de conversão.',
+    price: 'R$ 197,00',
+    period: '/ mês',
+    highlighted: true,
+    ctaLabel: 'Escolher Plano Essencial',
+    features: [
+      {
+        lead: 'Tudo do Plano Start',
+      },
+      {
+        lead: '+ 1 Página de Captura por trimestre:',
+        detail:
+          'Criação de 1 nova landing page leve focada na captura de leads (para lançamentos, minicursos ou e-books) ou reformulação total da sua LP principal a cada 3 meses.',
+      },
+      {
+        lead: '+ Testes A/B de Conversão:',
+        detail:
+          'Testes contínuos em botões de CTA, chamadas do topo (headlines) e posições de elementos para aumentar as vendas.',
+      },
+      {
+        lead: '+ Atendimento Prioritário:',
+        detail: 'Ajustes e alterações aplicadas em até 24 horas úteis.',
+      },
+    ],
+  },
+  {
+    id: 'premium',
+    name: 'Premium',
+    kicker: 'Ecossistema Completo',
+    description:
+      'Ideal para quem precisa de um ecossistema completo, suporte contínuo e prioridade máxima de execução.',
+    price: 'R$ 397,00',
+    period: '/ mês',
+    ctaLabel: 'Escolher Plano Premium',
+    features: [
+      {
+        lead: 'Tudo do Plano Essencial',
+      },
+      {
+        lead: '+ 1 Nova Landing Page Completa a cada 2 meses:',
+        detail:
+          'Desenvolvimento de uma nova estrutura de vendas do zero (para novos produtos, mentorias ou relançamentos).',
+      },
+      {
+        lead: '+ 1 Página de Captura sempre que precisar:',
+        detail:
+          'Estrutura leve para captação de e-mail/WhatsApp para campanhas ativas.',
+      },
+      {
+        lead: '+ 1 Página Central "Link na Bio" (Bônus):',
+        detail:
+          'Você ganha um site totalmente personalizado para organizar seus links das redes sociais.',
+      },
+      {
+        lead: '+ Suporte VIP:',
+        detail:
+          'Atendimento prioritário e alterações aplicadas em até 12 a 24 horas úteis.',
+      },
+    ],
+  },
+];
+
 function getStatusPresentation(status: string, expired: boolean) {
   const normalized = status.trim().toLowerCase();
 
@@ -264,6 +384,12 @@ export default function OrcamentoPage() {
                 className="hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0"
               >
                 Metodologia
+              </a>
+              <a
+                href="#planos"
+                className="hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0"
+              >
+                Planos
               </a>
               <a
                 href="#condicoes"
@@ -741,6 +867,110 @@ export default function OrcamentoPage() {
                         </div>
                       </div>
                     ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* SECTION 3: Optional Ongoing Plans ("Conheça os planos") */}
+              <section id="planos" className="py-20 md:py-28 bg-white border-b border-zinc-200/70">
+                <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+                  <div className="max-w-2xl mb-12 md:mb-16">
+                    <span className="text-[#2563EB] font-semibold text-xs sm:text-sm block mb-3 tracking-wide">
+                      Acompanhamento Contínuo (Opcional)
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-zinc-950 tracking-tight leading-[1.15] text-balance mb-4">
+                      Conheça os planos
+                    </h2>
+                    <p className="text-zinc-600 text-sm sm:text-base md:text-lg leading-relaxed">
+                      Após a entrega do seu projeto, você pode contar com um plano mensal opcional para manter velocidade, suporte prioritário e novas estruturas de conversão sempre ativas.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+                    {MAINTENANCE_PLANS.map((plan) => {
+                      const planWhatsappMessage = `Olá, Felipe! Analisei o orçamento de ${orcamento.tipo_site} (${orcamento.nome_cliente}) e tenho interesse em contratar também o Plano ${plan.name} (${plan.price} ${plan.period}).`;
+                      const planWhatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(planWhatsappMessage)}`;
+
+                      return (
+                        <article
+                          key={plan.id}
+                          className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-colors ${
+                            plan.highlighted
+                              ? 'bg-zinc-50 border border-[#2563EB]'
+                              : 'bg-white border border-zinc-200/90'
+                          }`}
+                        >
+                          <div>
+                            {/* Kicker + Plan Name + Description */}
+                            <div className="pb-6 border-b border-zinc-200/80">
+                              <span
+                                className={`text-xs font-semibold block mb-2 ${
+                                  plan.highlighted ? 'text-[#2563EB]' : 'text-zinc-500'
+                                }`}
+                              >
+                                {plan.kicker}
+                              </span>
+                              <h3 className="text-2xl font-extrabold text-zinc-950 tracking-tight mb-3">
+                                {plan.name}
+                              </h3>
+                              <p className="text-zinc-600 text-sm leading-relaxed">
+                                {plan.description}
+                              </p>
+                            </div>
+
+                            {/* Price Block */}
+                            <div className="py-5 border-b border-zinc-200/80 flex items-baseline gap-1.5">
+                              <span className="text-3xl font-extrabold text-zinc-950 tracking-tight tabular-nums">
+                                {plan.price}
+                              </span>
+                              <span className="text-sm font-medium text-zinc-500 tabular-nums">
+                                {plan.period}
+                              </span>
+                            </div>
+
+                            {/* Features List */}
+                            <ul className="py-6 space-y-4">
+                              {plan.features.map((feat, idx) => (
+                                <li key={idx} className="flex items-start gap-3">
+                                  <span
+                                    className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+                                      plan.highlighted
+                                        ? 'bg-blue-100/80 text-[#2563EB]'
+                                        : 'bg-zinc-100 text-zinc-700'
+                                    }`}
+                                  >
+                                    <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                  </span>
+                                  <p className="text-sm text-zinc-600 leading-relaxed">
+                                    <strong className="font-semibold text-zinc-900">
+                                      {feat.lead}
+                                    </strong>
+                                    {feat.detail ? ` ${feat.detail}` : ''}
+                                  </p>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          {/* Card Action Button */}
+                          <div className="pt-4 mt-auto print:hidden">
+                            <a
+                              href={planWhatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`w-full inline-flex items-center justify-center gap-2 text-sm font-semibold px-5 py-3.5 rounded-xl transition-colors whitespace-nowrap ${
+                                plan.highlighted
+                                  ? 'bg-[#2563EB] hover:bg-blue-700 text-white'
+                                  : 'bg-zinc-950 hover:bg-zinc-800 text-white'
+                              }`}
+                            >
+                              <span>{plan.ctaLabel}</span>
+                              <ArrowUpRight className="w-4 h-4 shrink-0" />
+                            </a>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 </div>
               </section>
