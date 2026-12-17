@@ -517,10 +517,10 @@ export default function OrcamentoPage() {
           return (
             <>
               {/* SECTION 1: Light Proposal Overview & Investment Plan */}
-              <section id="proposta" className="pt-6 pb-16 md:pt-14 md:pb-24 bg-white border-b border-zinc-200/70">
+              <section id="proposta" className="pt-8 pb-16 md:pt-14 md:pb-24 bg-white border-b border-zinc-200/70">
                 <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-                  {/* Back link + clean unboxed metadata row (no static pills) */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-6 md:pb-8 md:mb-10 border-b border-zinc-100">
+                  {/* Back link + clean unboxed metadata row (hidden on mobile, visible on md+) */}
+                  <div className="hidden md:flex items-center justify-between gap-4 pb-8 mb-10 border-b border-zinc-100">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-zinc-500">
                       <span className="font-semibold text-[#2563EB]">
                         Proposta Comercial
