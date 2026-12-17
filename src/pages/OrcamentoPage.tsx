@@ -1,0 +1,856 @@
+import { useEffect, useState, useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Calendar,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  FileText,
+  Printer,
+  RefreshCw,
+  ShieldCheck,
+  AlertCircle,
+  MessageCircle,
+} from 'lucide-react';
+import {
+  fetchOrcamentoBySlug,
+  formatBrl,
+  isProposalExpired,
+  OrcamentoData,
+  parseBrlToNumber,
+} from '../services/orcamentos';
+import { SITE_CONFIG } from '../config/siteConfig';
+
+const WORKFLOW_STEPS = [
+  {
+    number: '01',
+    title: 'Diagnóstico e Briefing',
+    description:
+      'Alinhamento rápido para coletar textos, identidade visual, referências e objetivos comerciais do projeto.',
+  },
+  {
+    number: '02',
+    title: 'Design UI & Conversão',
+    description:
+      'Criação do layout sob medida com hierarquia visual clara, leitura confortável no celular e chamadas estratégicas.',
+  },
+  {
+    number: '03',
+    title: 'Desenvolvimento e Velocidade',
+    description:
+      'Implementação com código limpo, carregamento rápido, SEO técnico configurado e responsividade total.',
+  },
+  {
+    number: '04',
+    title: 'Publicação e Suporte',
+    description:
+      'Configuração completa em domínio e hospedagem, testes finais e garantia ativa após a entrega oficial.',
+  },
+];
+
+function getStatusPresentation(status: string, expired: boolean) {
+  const normalized = status.trim().toLowerCase();
+
+  if (normalized.includes('aprovad')) {
+    return {
+      label: status,
+      textClass: 'text-emerald-700',
+      icon: CheckCircle2,
+    };
+  }
+
+  if (expired || normalized.includes('expirad') || normalized.includes('recusad')) {
+    return {
+      label: expired && !normalized.includes('expirad') ? 'Expirada' : status,
+      textClass: 'text-amber-700',
+      icon: AlertCircle,
+    };
+  }
+
+  return {
+    label: status || 'Pendente',
+    textClass: 'text-[#2563EB]',
+    icon: Clock,
+  };
+}
+
+export default function OrcamentoPage() {
+  const { slug } = useParams<{ slug: string }>();
+
+  const [orcamento, setOrcamento] = useState<OrcamentoData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [includeOptionalDomain, setIncludeOptionalDomain] = useState(true);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const loadProposal = async () => {
+    if (!slug) {
+      setLoading(false);
+      setOrcamento(null);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const data = await fetchOrcamentoBySlug(slug);
+      setOrcamento(data);
+      if (data) {
+        const baseVal = parseBrlToNumber(data.preco_base);
+        const totalVal = parseBrlToNumber(data.preco_total);
+        const domainVal = parseBrlToNumber(data.dominio_opcional);
+        // Default toggle to match whether preco_total already includes optional domain
+        setIncludeOptionalDomain(
+          domainVal > 0 ? totalVal >= baseVal + domainVal - 0.01 : false
+        );
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível carregar os dados da proposta.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    loadProposal();
+  }, [slug]);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    const hadRobotsMeta = Boolean(robotsMeta);
+    const previousRobots = robotsMeta?.content || '';
+
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.name = 'robots';
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.content = 'noindex, nofollow';
+
+    if (orcamento) {
+      document.title = `Orçamento para ${orcamento.nome_cliente} | ${SITE_CONFIG.brandName}.`;
+    } else if (!loading) {
+      document.title = `Proposta Comercial | ${SITE_CONFIG.brandName}.`;
+    }
+
+    return () => {
+      document.title = previousTitle;
+      if (robotsMeta) {
+        if (hadRobotsMeta) {
+          robotsMeta.content = previousRobots;
+        } else {
+          robotsMeta.remove();
+        }
+      }
+    };
+  }, [orcamento, loading]);
+
+  const pricing = useMemo(() => {
+    if (!orcamento) {
+      return {
+        base: 0,
+        hosting: 0,
+        domainConfig: 0,
+        optionalDomain: 0,
+        hasOptionalDomain: false,
+        finalTotalFormatted: 'R$ 0,00',
+      };
+    }
+
+    const base = parseBrlToNumber(orcamento.preco_base);
+    const hosting = parseBrlToNumber(orcamento.hospedagem_configuracao);
+    const domainConfig = parseBrlToNumber(orcamento.configuracao_dominio);
+    const optionalDomain = parseBrlToNumber(orcamento.dominio_opcional);
+    const hasOptionalDomain = optionalDomain > 0;
+
+    const calculatedTotal =
+      base + hosting + domainConfig + (includeOptionalDomain ? optionalDomain : 0);
+
+    const finalTotalFormatted =
+      base > 0 ? formatBrl(calculatedTotal) : orcamento.preco_total;
+
+    return {
+      base,
+      hosting,
+      domainConfig,
+      optionalDomain,
+      hasOptionalDomain,
+      finalTotalFormatted,
+    };
+  }, [orcamento, includeOptionalDomain]);
+
+  const whatsappApprovalUrl = useMemo(() => {
+    if (!orcamento) {
+      return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+        'Opa, Felipe! Gostaria de solicitar um orçamento personalizado.'
+      )}`;
+    }
+
+    const domainNote = pricing.hasOptionalDomain
+      ? includeOptionalDomain
+        ? 'com registro de domínio incluso'
+        : 'sem registro de domínio opcional'
+      : '';
+
+    const message = [
+      `Olá, Felipe! Analisei a proposta de ${orcamento.tipo_site} para ${orcamento.nome_cliente} (${pricing.finalTotalFormatted}${domainNote ? `, ${domainNote}` : ''}) e quero avançar com o projeto.`,
+    ].join(' ');
+
+    return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  }, [orcamento, pricing, includeOptionalDomain]);
+
+  const whatsappQuestionUrl = useMemo(() => {
+    const message = orcamento
+      ? `Olá, Felipe! Tenho uma dúvida sobre o orçamento de ${orcamento.tipo_site} (${orcamento.nome_cliente}).`
+      : 'Olá, Felipe! Gostaria de tirar uma dúvida sobre um orçamento.';
+
+    return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  }, [orcamento]);
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // Fallback ignored if clipboard permission is unavailable
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-zinc-900 font-sans selection:bg-blue-100 selection:text-blue-900 flex flex-col">
+      {/* Top Bar Contract: 3 zones (Brand - Nav Links - Primary CTA) */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 print:hidden">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-[72px] flex items-center justify-between gap-8">
+          <Link
+            to="/"
+            className="flex items-center text-xl md:text-2xl font-black tracking-tight whitespace-nowrap shrink-0"
+          >
+            <span className="bg-linear-to-r from-zinc-950 via-[#2563EB] to-zinc-950 bg-[length:300%_auto] bg-clip-text text-transparent animate-neon-flow">
+              {SITE_CONFIG.brandName}
+            </span>
+            <span className="text-[#2563EB]">.</span>
+          </Link>
+
+          {orcamento && !loading && (
+            <nav
+              aria-label="Navegação da proposta"
+              className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600"
+            >
+              <a
+                href="#proposta"
+                className="hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0"
+              >
+                Proposta
+              </a>
+              <a
+                href="#investimento"
+                className="hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0"
+              >
+                Investimento
+              </a>
+              <a
+                href="#metodologia"
+                className="hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0"
+              >
+                Metodologia
+              </a>
+              <a
+                href="#condicoes"
+                className="hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0"
+              >
+                Condições
+              </a>
+            </nav>
+          )}
+
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href={whatsappApprovalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>{orcamento ? 'Aprovar proposta' : 'Falar no WhatsApp'}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {/* Loading State */}
+        {loading && (
+          <section className="py-16 md:py-24 bg-white">
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 animate-pulse">
+              <div className="h-4 w-56 bg-zinc-200 rounded mb-6" />
+              <div className="h-12 w-3/4 max-w-2xl bg-zinc-200 rounded mb-4" />
+              <div className="h-5 w-2/3 max-w-xl bg-zinc-100 rounded mb-14" />
+              <div className="grid lg:grid-cols-12 gap-10">
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="h-20 bg-zinc-100 rounded-xl" />
+                  <div className="h-20 bg-zinc-100 rounded-xl" />
+                  <div className="h-20 bg-zinc-100 rounded-xl" />
+                </div>
+                <div className="lg:col-span-5">
+                  <div className="h-80 bg-zinc-100 rounded-2xl" />
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Error State */}
+        {!loading && error && (
+          <section className="py-20 md:py-28 bg-white">
+            <div className="max-w-2xl mx-auto px-5 sm:px-8 text-center">
+              <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-6 border border-red-100">
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <h1 className="text-2xl md:text-3xl font-bold text-zinc-950 tracking-tight mb-3">
+                Não foi possível carregar este orçamento
+              </h1>
+              <p className="text-zinc-600 text-base leading-relaxed mb-8">
+                {error} Verifique sua conexão ou tente atualizar a página. Se preferir, fale diretamente comigo pelo WhatsApp.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={loadProposal}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>Tentar novamente</span>
+                </button>
+                <a
+                  href={whatsappQuestionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-800 text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
+                >
+                  <span>Solicitar via WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Not Found State */}
+        {!loading && !error && !orcamento && (
+          <section className="py-20 md:py-28 bg-white">
+            <div className="max-w-2xl mx-auto px-5 sm:px-8 text-center">
+              <div className="w-12 h-12 rounded-xl bg-zinc-100 text-zinc-700 flex items-center justify-center mx-auto mb-6 border border-zinc-200">
+                <FileText className="w-6 h-6" />
+              </div>
+              <h1 className="text-2xl md:text-4xl font-bold text-zinc-950 tracking-tight mb-3">
+                Proposta não encontrada
+              </h1>
+              <p className="text-zinc-600 text-base leading-relaxed mb-8">
+                {slug
+                  ? `Não localizamos nenhum orçamento ativo para o identificador "${slug}". O link pode estar incorreto ou a proposta foi atualizada.`
+                  : 'Informe um link individual de orçamento válido para visualizar os detalhes da proposta.'}
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a
+                  href={whatsappQuestionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
+                >
+                  <span>Solicitar nova proposta</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <Link
+                  to="/"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-800 text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Voltar ao portfólio</span>
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Proposal Content */}
+        {!loading && !error && orcamento && (() => {
+          const expired = isProposalExpired(orcamento.validade_proposta);
+          const statusInfo = getStatusPresentation(orcamento.status, expired);
+          const StatusIcon = statusInfo.icon;
+
+          return (
+            <>
+              {/* SECTION 1: Light Proposal Overview & Investment Plan */}
+              <section id="proposta" className="pt-10 pb-16 md:pt-16 md:pb-24 bg-white border-b border-zinc-200/70">
+                <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+                  {/* Back link + clean unboxed metadata row (no static pills) */}
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-8 mb-8 md:mb-12 border-b border-zinc-100">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-zinc-500">
+                      <span className="font-semibold text-[#2563EB]">
+                        Proposta Comercial
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-medium text-zinc-800">
+                        {orcamento.tipo_site}
+                      </span>
+                      {orcamento.validade_proposta && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">
+                            Válida até {orcamento.validade_proposta}
+                          </span>
+                        </>
+                      )}
+                      <span aria-hidden="true">·</span>
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-semibold ${statusInfo.textClass}`}
+                      >
+                        <StatusIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span>Status: {statusInfo.label}</span>
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 print:hidden">
+                      <button
+                        type="button"
+                        onClick={handleCopyLink}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 border border-zinc-200 hover:border-zinc-300 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {copiedLink ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Link copiado</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copiar link</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 border border-zinc-200 hover:border-zinc-300 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>Imprimir</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Two-Column Proposal Grid */}
+                  <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                    {/* Left Column: Client Greeting, Scope & Notes */}
+                    <div className="lg:col-span-7">
+                      <h1 className="text-[clamp(2rem,4vw,3.25rem)] font-extrabold text-zinc-950 tracking-tight leading-[1.1] text-balance mb-5">
+                        Proposta preparada para{' '}
+                        <span className="text-[#2563EB]">
+                          {orcamento.nome_cliente}
+                        </span>
+                      </h1>
+
+                      <p className="text-zinc-600 text-base md:text-lg leading-relaxed max-w-2xl mb-10">
+                        Projeto sob medida de{' '}
+                        <strong className="font-semibold text-zinc-900">
+                          {orcamento.tipo_site}
+                        </strong>{' '}
+                        com foco em velocidade de carregamento, clareza na leitura
+                        em celulares e estrutura pensada para converter visitantes
+                        em clientes.
+                      </p>
+
+                      {/* Key Quick Metrics Row */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-zinc-200/80 mb-10">
+                        <div>
+                          <span className="text-xs font-medium text-zinc-500 block mb-1">
+                            Prazo de entrega
+                          </span>
+                          <span className="text-base font-bold text-zinc-950 tabular-nums">
+                            {orcamento.prazo}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-xs font-medium text-zinc-500 block mb-1">
+                            Garantia técnica
+                          </span>
+                          <span className="text-base font-bold text-zinc-950 tabular-nums">
+                            {orcamento.garantia}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-xs font-medium text-zinc-500 block mb-1">
+                            Validade da proposta
+                          </span>
+                          <span className="text-base font-bold text-zinc-950 tabular-nums">
+                            {orcamento.validade_proposta || 'Sob consulta'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Scope / Itens Inclusos */}
+                      <div className="mb-10">
+                        <h2 className="text-lg md:text-xl font-bold text-zinc-950 tracking-tight mb-5">
+                          O que está incluso neste projeto
+                        </h2>
+
+                        {orcamento.itens_inclusos.length > 0 ? (
+                          <ul className="divide-y divide-zinc-200/70 border-t border-b border-zinc-200/70">
+                            {orcamento.itens_inclusos.map((item, idx) => (
+                              <li
+                                key={idx}
+                                className="py-4 flex items-start gap-3.5"
+                              >
+                                <span className="mt-0.5 w-5 h-5 rounded-md bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                                  <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                </span>
+                                <span className="text-zinc-800 text-sm md:text-base leading-relaxed font-medium">
+                                  {item}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-zinc-600 text-sm md:text-base">
+                            Desenvolvimento completo de {orcamento.tipo_site} responsivo e otimizado para conversão.
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Observações */}
+                      {orcamento.observacoes && (
+                        <div className="pt-2">
+                          <h3 className="text-sm font-semibold text-zinc-900 mb-2">
+                            Observações da proposta
+                          </h3>
+                          <p className="text-sm md:text-base text-zinc-600 leading-relaxed">
+                            {orcamento.observacoes}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right Column: Investment & Plan Breakdown (Light surface, single elevation) */}
+                    <div
+                      id="investimento"
+                      className="lg:col-span-5 lg:sticky lg:top-24 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-6 sm:p-8"
+                    >
+                      <div className="pb-5 mb-5 border-b border-zinc-200/80">
+                        <span className="text-xs font-semibold text-[#2563EB] block mb-1.5">
+                          Investimento do Projeto
+                        </span>
+                        <h2 className="text-xl md:text-2xl font-bold text-zinc-950 tracking-tight">
+                          Resumo de valores
+                        </h2>
+                      </div>
+
+                      {/* Line Items Breakdown */}
+                      <dl className="space-y-4 text-sm">
+                        <div className="flex items-baseline justify-between gap-4">
+                          <dt className="text-zinc-700 font-medium">
+                            {orcamento.tipo_site}
+                          </dt>
+                          <dd className="font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
+                            {orcamento.preco_base}
+                          </dd>
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-4">
+                          <dt className="text-zinc-600">
+                            Hospedagem e configuração
+                          </dt>
+                          <dd className="font-medium text-zinc-900 tabular-nums whitespace-nowrap">
+                            {pricing.hosting === 0 ? (
+                              <span className="text-emerald-700 font-semibold">
+                                Incluso ({orcamento.hospedagem_configuracao})
+                              </span>
+                            ) : (
+                              orcamento.hospedagem_configuracao
+                            )}
+                          </dd>
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-4">
+                          <dt className="text-zinc-600">
+                            Configuração de domínio
+                          </dt>
+                          <dd className="font-medium text-zinc-900 tabular-nums whitespace-nowrap">
+                            {pricing.domainConfig === 0 ? (
+                              <span className="text-emerald-700 font-semibold">
+                                Incluso ({orcamento.configuracao_dominio})
+                              </span>
+                            ) : (
+                              orcamento.configuracao_dominio
+                            )}
+                          </dd>
+                        </div>
+
+                        {pricing.hasOptionalDomain && (
+                          <div className="pt-3 border-t border-zinc-200/80">
+                            <div className="flex items-center justify-between gap-4">
+                              <div className="pr-2">
+                                <span className="text-zinc-800 font-medium block">
+                                  Registro de domínio (.com.br)
+                                </span>
+                                <span className="text-xs text-zinc-500">
+                                  Opcional — desmarque caso já possua domínio
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-3 shrink-0">
+                                <span className="font-semibold text-zinc-900 tabular-nums whitespace-nowrap">
+                                  {includeOptionalDomain
+                                    ? orcamento.dominio_opcional
+                                    : 'R$ 0,00'}
+                                </span>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={includeOptionalDomain}
+                                  aria-label="Incluir registro de domínio opcional"
+                                  onClick={() =>
+                                    setIncludeOptionalDomain((prev) => !prev)
+                                  }
+                                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                                    includeOptionalDomain
+                                      ? 'bg-[#2563EB]'
+                                      : 'bg-zinc-300'
+                                  }`}
+                                >
+                                  <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                      includeOptionalDomain
+                                        ? 'translate-x-6'
+                                        : 'translate-x-1'
+                                    }`}
+                                  />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </dl>
+
+                      {/* Total Highlight */}
+                      <div className="mt-6 pt-6 border-t border-zinc-200">
+                        <div className="flex items-baseline justify-between gap-4 mb-2">
+                          <span className="text-sm font-semibold text-zinc-700">
+                            Total do investimento
+                          </span>
+                          <span className="text-3xl md:text-4xl font-extrabold text-zinc-950 tracking-tight tabular-nums">
+                            {pricing.finalTotalFormatted}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                          <strong className="font-semibold text-zinc-800">
+                            Pagamento:
+                          </strong>{' '}
+                          {orcamento.condicoes_pagamento}
+                        </p>
+                      </div>
+
+                      {/* Primary Action CTA */}
+                      <div className="mt-7 space-y-3 print:hidden">
+                        <a
+                          href={whatsappApprovalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-sm sm:text-base px-6 py-4 rounded-xl transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4 shrink-0" />
+                          <span>Aprovar proposta no WhatsApp</span>
+                        </a>
+                        <a
+                          href={whatsappQuestionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 font-medium text-sm px-6 py-3 rounded-xl transition-colors"
+                        >
+                          <span>Tirar dúvidas antes de aprovar</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* SECTION 2: Dark Contrast Methodology & Workflow (#0A0A0A) */}
+              <section
+                id="metodologia"
+                className="py-20 md:py-28 bg-[#0A0A0A] text-white border-b border-zinc-900"
+              >
+                <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+                  <div className="max-w-2xl mb-12 md:mb-16">
+                    <span className="text-[#2563EB] font-semibold text-xs sm:text-sm block mb-3 tracking-wide">
+                      Metodologia e Fluxo de Trabalho
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.15] text-balance mb-4">
+                      Como vamos tirar o seu projeto do papel
+                    </h2>
+                    <p className="text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed tracking-[0.01em] font-light">
+                      Um processo previsível e transparente em 4 etapas. Você
+                      acompanha cada evolução diretamente comigo, da coleta de
+                      informações à publicação no ar.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+                    {WORKFLOW_STEPS.map((step) => (
+                      <div
+                        key={step.number}
+                        className="p-6 md:p-7 rounded-2xl bg-zinc-900/75 border border-zinc-800 flex flex-col justify-between"
+                      >
+                        <div>
+                          <span className="font-mono text-xs font-semibold text-[#2563EB] tabular-nums block mb-4">
+                            {step.number}.
+                          </span>
+                          <h3 className="text-lg font-bold text-white tracking-tight mb-2.5">
+                            {step.title}
+                          </h3>
+                          <p className="text-zinc-300 text-sm leading-relaxed tracking-[0.01em] font-light">
+                            {step.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* SECTION 3: Commercial Terms, Guarantees & Final CTA (Light Surface) */}
+              <section id="condicoes" className="py-20 md:py-24 bg-zinc-50 border-b border-zinc-200/70">
+                <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+                  <div className="max-w-2xl mb-12">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight mb-3">
+                      Condições comerciais e garantias
+                    </h2>
+                    <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
+                      Transparência total sobre prazos, forma de pagamento e suporte após o lançamento.
+                    </p>
+                  </div>
+
+                  <div className="grid md:grid-cols-3 gap-6 mb-14">
+                    <div className="bg-white border border-zinc-200/80 rounded-2xl p-6">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
+                        <Clock className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-base font-bold text-zinc-950 mb-1.5">
+                        Prazo de entrega
+                      </h3>
+                      <p className="text-zinc-900 font-semibold text-sm mb-2 tabular-nums">
+                        {orcamento.prazo}
+                      </p>
+                      <p className="text-zinc-600 text-sm leading-relaxed">
+                        Contados a partir da confirmação de entrada e envio dos materiais iniciais no briefing.
+                      </p>
+                    </div>
+
+                    <div className="bg-white border border-zinc-200/80 rounded-2xl p-6">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
+                        <ShieldCheck className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-base font-bold text-zinc-950 mb-1.5">
+                        Suporte e garantia
+                      </h3>
+                      <p className="text-zinc-900 font-semibold text-sm mb-2 tabular-nums">
+                        {orcamento.garantia}
+                      </p>
+                      <p className="text-zinc-600 text-sm leading-relaxed">
+                        Acompanhamento técnico para garantir estabilidade, ajustes finos e funcionamento completo.
+                      </p>
+                    </div>
+
+                    <div className="bg-white border border-zinc-200/80 rounded-2xl p-6">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
+                        <Calendar className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-base font-bold text-zinc-950 mb-1.5">
+                        Condições e validade
+                      </h3>
+                      <p className="text-zinc-900 font-semibold text-sm mb-2">
+                        {orcamento.condicoes_pagamento}
+                      </p>
+                      <p className="text-zinc-600 text-sm leading-relaxed tabular-nums">
+                        {orcamento.validade_proposta
+                          ? `Condições válidas até ${orcamento.validade_proposta}.`
+                          : 'Condições válidas conforme disponibilidade de agenda.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Final Conversion Strip */}
+                  <div className="bg-white border border-zinc-200 rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 print:hidden">
+                    <div className="max-w-xl">
+                      <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight mb-2">
+                        Pronto para iniciar o projeto, {orcamento.nome_cliente}?
+                      </h3>
+                      <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
+                        Clique ao lado para confirmar esta proposta diretamente no WhatsApp e agendar o alinhamento inicial.
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                      <a
+                        href={whatsappApprovalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-sm sm:text-base px-6 py-3.5 rounded-xl transition-colors whitespace-nowrap"
+                      >
+                        <span>Confirmar no WhatsApp</span>
+                        <ArrowUpRight className="w-4 h-4 shrink-0" />
+                      </a>
+                      <Link
+                        to="/"
+                        className="inline-flex items-center justify-center gap-2 border border-zinc-200 hover:border-zinc-300 text-zinc-700 hover:text-zinc-950 font-medium text-sm px-5 py-3.5 rounded-xl transition-colors whitespace-nowrap"
+                      >
+                        <span>Ver portfólio completo</span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </>
+          );
+        })()}
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="bg-white py-8 border-t border-zinc-200/80 text-zinc-500 text-xs sm:text-sm">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Link to="/" className="font-bold text-zinc-900">
+              {SITE_CONFIG.brandName}
+              <span className="text-[#2563EB]">.</span>
+            </Link>
+            <span aria-hidden="true">·</span>
+            <span>Proposta Comercial Digital</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <a
+              href={`mailto:${SITE_CONFIG.email}`}
+              className="hover:text-[#2563EB] transition-colors"
+            >
+              {SITE_CONFIG.email}
+            </a>
+            <a
+              href={SITE_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#2563EB] transition-colors"
+            >
+              {SITE_CONFIG.instagramHandle}
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

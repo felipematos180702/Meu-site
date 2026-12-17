@@ -7,6 +7,14 @@
     {
       "source": "/checklist/:path*",
       "destination": "https://checklist-two-flax.vercel.app/:path*"
+    },
+    {
+      "source": "/orcamento",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/orcamento/:path*",
+      "destination": "/index.html"
     }
   ]
 }
