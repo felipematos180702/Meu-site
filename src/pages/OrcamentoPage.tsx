@@ -471,7 +471,7 @@ export default function OrcamentoPage() {
                       </p>
 
                       {/* Key Quick Metrics Row */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-zinc-200/80 mb-10">
+                      <div className="grid grid-cols-1 gap-5 py-6 border-y border-zinc-200/80 mb-10">
                         <div>
                           <span className="text-xs font-medium text-zinc-500 block mb-1">
                             Prazo de entrega
@@ -529,7 +529,7 @@ export default function OrcamentoPage() {
 
                       {/* Observações */}
                       {orcamento.observacoes && (
-                        <div className="pt-2">
+                        <div className="pt-2 mb-8">
                           <h3 className="text-sm font-semibold text-zinc-900 mb-2">
                             Observações da proposta
                           </h3>
@@ -538,6 +538,25 @@ export default function OrcamentoPage() {
                           </p>
                         </div>
                       )}
+
+                      {/* Domain Explanation */}
+                      <div className="pt-6 border-t border-zinc-200/80">
+                        <h3 className="text-sm font-semibold text-zinc-950 mb-2">
+                          O que é o domínio e como funciona o pagamento?
+                        </h3>
+                        <p className="text-sm text-zinc-600 leading-relaxed">
+                          O domínio é o endereço exclusivo do seu site na internet
+                          (por exemplo,{' '}
+                          <span className="font-medium text-zinc-800">
+                            www.suamarca.com.br
+                          </span>
+                          ). O pagamento do registro é feito diretamente na própria
+                          plataforma registradora (como o Registro.br), ficando em
+                          seu nome e sob sua total titularidade — sem taxas extras
+                          ou mensalidades da nossa parte. Toda a configuração técnica
+                          para publicar o site no seu domínio já está inclusa.
+                        </p>
+                      </div>
                     </div>
 
                     {/* Right Column: Investment & Plan Breakdown (Light surface, single elevation) */}
@@ -602,8 +621,8 @@ export default function OrcamentoPage() {
                                 <span className="text-zinc-800 font-medium block">
                                   Registro de domínio (.com.br)
                                 </span>
-                                <span className="text-xs text-zinc-500">
-                                  Opcional — desmarque caso já possua domínio
+                                <span className="text-xs text-zinc-500 block leading-snug mt-0.5">
+                                  Endereço do seu site · Pago diretamente na plataforma de registro (opcional caso já possua)
                                 </span>
                               </div>
                               <div className="flex items-center gap-3 shrink-0">
