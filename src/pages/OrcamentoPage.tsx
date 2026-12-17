@@ -517,10 +517,10 @@ export default function OrcamentoPage() {
           return (
             <>
               {/* SECTION 1: Light Proposal Overview & Investment Plan */}
-              <section id="proposta" className="pt-10 pb-16 md:pt-16 md:pb-24 bg-white border-b border-zinc-200/70">
+              <section id="proposta" className="pt-6 pb-16 md:pt-14 md:pb-24 bg-white border-b border-zinc-200/70">
                 <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
                   {/* Back link + clean unboxed metadata row (no static pills) */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-8 mb-8 md:mb-12 border-b border-zinc-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-6 md:pb-8 md:mb-10 border-b border-zinc-100">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-zinc-500">
                       <span className="font-semibold text-[#2563EB]">
                         Proposta Comercial
@@ -575,18 +575,18 @@ export default function OrcamentoPage() {
                     </div>
                   </div>
 
-                  {/* Two-Column Proposal Grid */}
-                  <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-                    {/* Left Column: Client Greeting, Scope & Notes */}
-                    <div className="lg:col-span-7">
-                      <h1 className="text-[clamp(2rem,4vw,3.25rem)] font-extrabold text-zinc-950 tracking-tight leading-[1.1] text-balance mb-5">
+                  {/* Two-Column Proposal Grid (Mobile: Intro -> Resumo de Valores -> Details; Desktop: Left Intro+Details, Right Sticky Resumo) */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-x-14 lg:gap-y-8 items-start">
+                    {/* Intro Block (Row 1 Left on Desktop, 1st on Mobile) */}
+                    <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
+                      <h1 className="text-[clamp(1.85rem,4vw,3.25rem)] font-extrabold text-zinc-950 tracking-tight leading-[1.1] text-balance mb-4 md:mb-5">
                         Proposta preparada para{' '}
                         <span className="text-[#2563EB]">
                           {orcamento.nome_cliente}
                         </span>
                       </h1>
 
-                      <p className="text-zinc-600 text-base md:text-lg leading-relaxed max-w-2xl mb-10">
+                      <p className="text-zinc-600 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl">
                         Projeto sob medida de{' '}
                         <strong className="font-semibold text-zinc-900">
                           {orcamento.tipo_site}
@@ -595,100 +595,12 @@ export default function OrcamentoPage() {
                         em celulares e estrutura pensada para converter visitantes
                         em clientes.
                       </p>
-
-                      {/* Key Quick Metrics Row */}
-                      <div className="grid grid-cols-1 gap-5 py-6 border-y border-zinc-200/80 mb-10">
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">
-                            Prazo de entrega
-                          </span>
-                          <span className="text-base font-bold text-zinc-950 tabular-nums">
-                            {orcamento.prazo}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">
-                            Garantia técnica
-                          </span>
-                          <span className="text-base font-bold text-zinc-950 tabular-nums">
-                            {orcamento.garantia}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">
-                            Validade da proposta
-                          </span>
-                          <span className="text-base font-bold text-zinc-950 tabular-nums">
-                            {orcamento.validade_proposta || 'Sob consulta'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Scope / Itens Inclusos */}
-                      <div className="mb-10">
-                        <h2 className="text-lg md:text-xl font-bold text-zinc-950 tracking-tight mb-5">
-                          O que está incluso neste projeto
-                        </h2>
-
-                        {orcamento.itens_inclusos.length > 0 ? (
-                          <ul className="divide-y divide-zinc-200/70 border-t border-b border-zinc-200/70">
-                            {orcamento.itens_inclusos.map((item, idx) => (
-                              <li
-                                key={idx}
-                                className="py-4 flex items-start gap-3.5"
-                              >
-                                <span className="mt-0.5 w-5 h-5 rounded-md bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
-                                  <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
-                                </span>
-                                <span className="text-zinc-800 text-sm md:text-base leading-relaxed font-medium">
-                                  {item}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-zinc-600 text-sm md:text-base">
-                            Desenvolvimento completo de {orcamento.tipo_site} responsivo e otimizado para conversão.
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Observações */}
-                      {orcamento.observacoes && (
-                        <div className="pt-2 mb-8">
-                          <h3 className="text-sm font-semibold text-zinc-900 mb-2">
-                            Observações da proposta
-                          </h3>
-                          <p className="text-sm md:text-base text-zinc-600 leading-relaxed">
-                            {orcamento.observacoes}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Domain Explanation */}
-                      <div className="pt-6 border-t border-zinc-200/80">
-                        <h3 className="text-sm font-semibold text-zinc-950 mb-2">
-                          O que é o domínio e como funciona o pagamento?
-                        </h3>
-                        <p className="text-sm text-zinc-600 leading-relaxed">
-                          O domínio é o endereço exclusivo do seu site na internet
-                          (por exemplo,{' '}
-                          <span className="font-medium text-zinc-800">
-                            www.suamarca.com.br
-                          </span>
-                          ). O pagamento do registro é feito diretamente na própria
-                          plataforma registradora (como o Registro.br), ficando em
-                          seu nome e sob sua total titularidade — sem taxas extras
-                          ou mensalidades da nossa parte. Toda a configuração técnica
-                          para publicar o site no seu domínio já está inclusa.
-                        </p>
-                      </div>
                     </div>
 
-                    {/* Right Column: Investment & Plan Breakdown (Light surface, single elevation) */}
+                    {/* Investment & Plan Breakdown (2nd on Mobile right below intro, Sticky Right Column on Desktop) */}
                     <div
                       id="investimento"
-                      className="lg:col-span-5 lg:sticky lg:top-24 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-6 sm:p-8"
+                      className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-6 sm:p-8"
                     >
                       <div className="pb-5 mb-5 border-b border-zinc-200/80">
                         <span className="text-xs font-semibold text-[#2563EB] block mb-1.5">
@@ -822,6 +734,97 @@ export default function OrcamentoPage() {
                         >
                           <span>Tirar dúvidas antes de aprovar</span>
                         </a>
+                      </div>
+                    </div>
+
+                    {/* Details Block: Metrics, Scope, Notes & Domain Explanation (Row 2 Left on Desktop, 3rd on Mobile) */}
+                    <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2">
+                      {/* Key Quick Metrics Row */}
+                      <div className="grid grid-cols-1 gap-5 py-6 border-y border-zinc-200/80 mb-10">
+                        <div>
+                          <span className="text-xs font-medium text-zinc-500 block mb-1">
+                            Prazo de entrega
+                          </span>
+                          <span className="text-base font-bold text-zinc-950 tabular-nums">
+                            {orcamento.prazo}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-xs font-medium text-zinc-500 block mb-1">
+                            Garantia técnica
+                          </span>
+                          <span className="text-base font-bold text-zinc-950 tabular-nums">
+                            {orcamento.garantia}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-xs font-medium text-zinc-500 block mb-1">
+                            Validade da proposta
+                          </span>
+                          <span className="text-base font-bold text-zinc-950 tabular-nums">
+                            {orcamento.validade_proposta || 'Sob consulta'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Scope / Itens Inclusos */}
+                      <div className="mb-10">
+                        <h2 className="text-lg md:text-xl font-bold text-zinc-950 tracking-tight mb-5">
+                          O que está incluso neste projeto
+                        </h2>
+
+                        {orcamento.itens_inclusos.length > 0 ? (
+                          <ul className="divide-y divide-zinc-200/70 border-t border-b border-zinc-200/70">
+                            {orcamento.itens_inclusos.map((item, idx) => (
+                              <li
+                                key={idx}
+                                className="py-4 flex items-start gap-3.5"
+                              >
+                                <span className="mt-0.5 w-5 h-5 rounded-md bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                                  <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                </span>
+                                <span className="text-zinc-800 text-sm md:text-base leading-relaxed font-medium">
+                                  {item}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-zinc-600 text-sm md:text-base">
+                            Desenvolvimento completo de {orcamento.tipo_site} responsivo e otimizado para conversão.
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Observações */}
+                      {orcamento.observacoes && (
+                        <div className="pt-2 mb-8">
+                          <h3 className="text-sm font-semibold text-zinc-900 mb-2">
+                            Observações da proposta
+                          </h3>
+                          <p className="text-sm md:text-base text-zinc-600 leading-relaxed">
+                            {orcamento.observacoes}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Domain Explanation */}
+                      <div className="pt-6 border-t border-zinc-200/80">
+                        <h3 className="text-sm font-semibold text-zinc-950 mb-2">
+                          O que é o domínio e como funciona o pagamento?
+                        </h3>
+                        <p className="text-sm text-zinc-600 leading-relaxed">
+                          O domínio é o endereço exclusivo do seu site na internet
+                          (por exemplo,{' '}
+                          <span className="font-medium text-zinc-800">
+                            www.suamarca.com.br
+                          </span>
+                          ). O pagamento do registro é feito diretamente na própria
+                          plataforma registradora (como o Registro.br), ficando em
+                          seu nome e sob sua total titularidade — sem taxas extras
+                          ou mensalidades da nossa parte. Toda a configuração técnica
+                          para publicar o site no seu domínio já está inclusa.
+                        </p>
                       </div>
                     </div>
                   </div>
