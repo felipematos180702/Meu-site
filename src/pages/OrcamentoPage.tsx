@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { motion, MotionConfig, useScroll, useSpring } from 'motion/react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -197,8 +198,25 @@ function getStatusPresentation(status: string, expired: boolean) {
   };
 }
 
+function splitWarrantyParagraphs(text: string): string[] {
+  if (!text) return [];
+  return text
+    .replace(/\s+(?=Após os\b)/gi, '\n')
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+const SCROLL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export default function OrcamentoPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   const [orcamento, setOrcamento] = useState<OrcamentoData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -348,6 +366,7 @@ export default function OrcamentoPage() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white text-zinc-900 font-sans selection:bg-blue-100 selection:text-blue-900 flex flex-col">
       {/* Top Bar Contract: 3 zones (Brand - Nav Links - Primary CTA) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 print:hidden">
@@ -412,6 +431,13 @@ export default function OrcamentoPage() {
             </a>
           </div>
         </div>
+        {orcamento && !loading && (
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX }}
+            className="h-[2px] w-full bg-[#2563EB] origin-left"
+          />
+        )}
       </header>
 
       <main className="flex-1">
@@ -517,7 +543,7 @@ export default function OrcamentoPage() {
           return (
             <>
               {/* SECTION 1: Light Proposal Overview & Investment Plan */}
-              <section id="proposta" className="pt-8 pb-16 md:pt-14 md:pb-24 bg-white border-b border-zinc-200/70">
+              <section id="proposta" className="pt-8 pb-10 md:pt-14 md:pb-14 bg-white border-b border-zinc-200/70">
                 <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
                   {/* Back link + clean unboxed metadata row (hidden on mobile, visible on md+) */}
                   <div className="hidden md:flex items-center justify-between gap-4 pb-8 mb-10 border-b border-zinc-100">
@@ -575,10 +601,12 @@ export default function OrcamentoPage() {
                     </div>
                   </div>
 
-                  {/* Two-Column Proposal Grid (Mobile: Intro -> Resumo de Valores -> Details; Desktop: Left Intro+Details, Right Sticky Resumo) */}
+                  {/* Two-Column Proposal Grid
+                      Mobile order: 1. Intro -> 2. Itens Inclusos -> 3. Resumo de Valores -> 4. Métricas -> 5. Observações e Domínio
+                      Desktop: Left column (Intro, Métricas, Itens Inclusos, Observações e Domínio) + Right sticky column (Resumo de Valores) */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-x-14 lg:gap-y-8 items-start">
-                    {/* Intro Block (Row 1 Left on Desktop, 1st on Mobile) */}
-                    <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
+                    {/* 1. Intro Block */}
+                    <div className="order-1 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1">
                       <h1 className="text-[clamp(1.85rem,4vw,3.25rem)] font-extrabold text-zinc-950 tracking-tight leading-[1.1] text-balance mb-4 md:mb-5">
                         Proposta preparada para{' '}
                         <span className="text-[#2563EB]">
@@ -597,10 +625,39 @@ export default function OrcamentoPage() {
                       </p>
                     </div>
 
-                    {/* Investment & Plan Breakdown (2nd on Mobile right below intro, Sticky Right Column on Desktop) */}
+                    {/* 2 (Mobile) / Row 3 Left (Desktop): Scope / Itens Inclusos */}
+                    <div className="order-2 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-3">
+                      <h2 className="text-lg md:text-xl font-bold text-zinc-950 tracking-tight mb-4 md:mb-5">
+                        O que está incluso neste projeto
+                      </h2>
+
+                      {orcamento.itens_inclusos.length > 0 ? (
+                        <ul className="divide-y divide-zinc-200/70 border-t border-b border-zinc-200/70">
+                          {orcamento.itens_inclusos.map((item, idx) => (
+                            <li
+                              key={idx}
+                              className="py-3.5 md:py-4 flex items-start gap-3.5"
+                            >
+                              <span className="mt-0.5 w-5 h-5 rounded-md bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                                <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                              </span>
+                              <span className="text-zinc-800 text-sm md:text-base leading-relaxed font-medium">
+                                {item}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-zinc-600 text-sm md:text-base">
+                          Desenvolvimento completo de {orcamento.tipo_site} responsivo e otimizado para conversão.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* 3 (Mobile) / Sticky Right Column (Desktop): Investment & Plan Breakdown */}
                     <div
                       id="investimento"
-                      className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-6 sm:p-8"
+                      className="order-3 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-4 lg:sticky lg:top-24 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-6 sm:p-8"
                     >
                       <div className="pb-5 mb-5 border-b border-zinc-200/80">
                         <span className="text-xs font-semibold text-[#2563EB] block mb-1.5">
@@ -737,66 +794,52 @@ export default function OrcamentoPage() {
                       </div>
                     </div>
 
-                    {/* Details Block: Metrics, Scope, Notes & Domain Explanation (Row 2 Left on Desktop, 3rd on Mobile) */}
-                    <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2">
-                      {/* Key Quick Metrics Row */}
-                      <div className="grid grid-cols-1 gap-5 py-6 border-y border-zinc-200/80 mb-10">
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">
-                            Prazo de entrega
-                          </span>
-                          <span className="text-base font-bold text-zinc-950 tabular-nums">
-                            {orcamento.prazo}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">
-                            Garantia técnica
-                          </span>
-                          <span className="text-base font-bold text-zinc-950 tabular-nums">
-                            {orcamento.garantia}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">
-                            Validade da proposta
-                          </span>
-                          <span className="text-base font-bold text-zinc-950 tabular-nums">
-                            {orcamento.validade_proposta || 'Sob consulta'}
-                          </span>
+                    {/* 4 (Mobile) / Row 2 Left (Desktop): Key Quick Metrics Row */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, ease: SCROLL_EASE }}
+                      className="order-4 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-2 grid grid-cols-1 gap-5 py-6 border-y border-zinc-200/80"
+                    >
+                      <div>
+                        <span className="text-xs font-medium text-zinc-500 block mb-1">
+                          Prazo de entrega
+                        </span>
+                        <span className="text-base font-bold text-zinc-950 tabular-nums">
+                          {orcamento.prazo}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-xs font-medium text-zinc-500 block mb-1.5">
+                          Garantia técnica
+                        </span>
+                        <div className="space-y-3 text-base font-bold text-zinc-950 tabular-nums leading-relaxed">
+                          {splitWarrantyParagraphs(orcamento.garantia).map(
+                            (paragraph, idx) => (
+                              <p key={idx}>{paragraph}</p>
+                            )
+                          )}
                         </div>
                       </div>
-
-                      {/* Scope / Itens Inclusos */}
-                      <div className="mb-10">
-                        <h2 className="text-lg md:text-xl font-bold text-zinc-950 tracking-tight mb-5">
-                          O que está incluso neste projeto
-                        </h2>
-
-                        {orcamento.itens_inclusos.length > 0 ? (
-                          <ul className="divide-y divide-zinc-200/70 border-t border-b border-zinc-200/70">
-                            {orcamento.itens_inclusos.map((item, idx) => (
-                              <li
-                                key={idx}
-                                className="py-4 flex items-start gap-3.5"
-                              >
-                                <span className="mt-0.5 w-5 h-5 rounded-md bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
-                                  <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
-                                </span>
-                                <span className="text-zinc-800 text-sm md:text-base leading-relaxed font-medium">
-                                  {item}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-zinc-600 text-sm md:text-base">
-                            Desenvolvimento completo de {orcamento.tipo_site} responsivo e otimizado para conversão.
-                          </p>
-                        )}
+                      <div>
+                        <span className="text-xs font-medium text-zinc-500 block mb-1">
+                          Validade da proposta
+                        </span>
+                        <span className="text-base font-bold text-zinc-950 tabular-nums">
+                          {orcamento.validade_proposta || 'Sob consulta'}
+                        </span>
                       </div>
+                    </motion.div>
 
-                      {/* Observações */}
+                    {/* 5 (Mobile) / Row 4 Left (Desktop): Observações & Domain Explanation */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, ease: SCROLL_EASE }}
+                      className="order-5 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-4"
+                    >
                       {orcamento.observacoes && (
                         <div className="pt-2 mb-8">
                           <h3 className="text-sm font-semibold text-zinc-900 mb-2">
@@ -808,7 +851,6 @@ export default function OrcamentoPage() {
                         </div>
                       )}
 
-                      {/* Domain Explanation */}
                       <div className="pt-6 border-t border-zinc-200/80">
                         <h3 className="text-sm font-semibold text-zinc-950 mb-2">
                           O que é o domínio e como funciona o pagamento?
@@ -826,7 +868,7 @@ export default function OrcamentoPage() {
                           para publicar o site no seu domínio já está inclusa.
                         </p>
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </section>
@@ -834,13 +876,16 @@ export default function OrcamentoPage() {
               {/* SECTION 2: Dark Contrast Methodology & Workflow (#0A0A0A) */}
               <section
                 id="metodologia"
-                className="py-20 md:py-28 bg-[#0A0A0A] text-white border-b border-zinc-900"
+                className="py-14 md:py-20 bg-[#0A0A0A] text-white border-b border-zinc-900"
               >
                 <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-                  <div className="max-w-2xl mb-12 md:mb-16">
-                    <span className="text-[#2563EB] font-semibold text-xs sm:text-sm block mb-3 tracking-wide">
-                      Metodologia e Fluxo de Trabalho
-                    </span>
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, ease: SCROLL_EASE }}
+                    className="max-w-2xl mb-10 md:mb-12"
+                  >
                     <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.15] text-balance mb-4">
                       Como vamos tirar o seu projeto do papel
                     </h2>
@@ -849,13 +894,21 @@ export default function OrcamentoPage() {
                       acompanha cada evolução diretamente comigo, da coleta de
                       informações à publicação no ar.
                     </p>
-                  </div>
+                  </motion.div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
-                    {WORKFLOW_STEPS.map((step) => (
-                      <div
+                    {WORKFLOW_STEPS.map((step, idx) => (
+                      <motion.div
                         key={step.number}
-                        className="p-6 md:p-7 rounded-2xl bg-zinc-900/75 border border-zinc-800 flex flex-col justify-between"
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: idx * 0.08,
+                          ease: SCROLL_EASE,
+                        }}
+                        className="p-6 md:p-7 rounded-2xl bg-zinc-900/75 border border-zinc-800 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1"
                       >
                         <div>
                           <span className="font-mono text-xs font-semibold text-[#2563EB] tabular-nums block mb-4">
@@ -868,16 +921,22 @@ export default function OrcamentoPage() {
                             {step.description}
                           </p>
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
               </section>
 
               {/* SECTION 3: Optional Ongoing Plans ("Conheça os planos") */}
-              <section id="planos" className="py-20 md:py-28 bg-white border-b border-zinc-200/70">
+              <section id="planos" className="py-16 md:py-24 bg-white border-b border-zinc-200/70">
                 <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-                  <div className="max-w-2xl mb-12 md:mb-16">
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, ease: SCROLL_EASE }}
+                    className="max-w-2xl mb-12 md:mb-14"
+                  >
                     <span className="text-[#2563EB] font-semibold text-xs sm:text-sm block mb-3 tracking-wide">
                       Acompanhamento Contínuo (Opcional)
                     </span>
@@ -887,17 +946,25 @@ export default function OrcamentoPage() {
                     <p className="text-zinc-600 text-sm sm:text-base md:text-lg leading-relaxed">
                       Após a entrega do seu projeto, você pode contar com um plano mensal opcional para manter velocidade, suporte prioritário e novas estruturas de conversão sempre ativas.
                     </p>
-                  </div>
+                  </motion.div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-                    {MAINTENANCE_PLANS.map((plan) => {
+                    {MAINTENANCE_PLANS.map((plan, idx) => {
                       const planWhatsappMessage = `Olá, Felipe! Analisei o orçamento de ${orcamento.tipo_site} (${orcamento.nome_cliente}) e tenho interesse em contratar também o Plano ${plan.name} (${plan.price} ${plan.period}).`;
                       const planWhatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(planWhatsappMessage)}`;
 
                       return (
-                        <article
+                        <motion.article
                           key={plan.id}
-                          className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-colors ${
+                          initial={{ opacity: 0, y: 22 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.12 }}
+                          transition={{
+                            duration: 0.45,
+                            delay: idx * 0.09,
+                            ease: SCROLL_EASE,
+                          }}
+                          className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1 ${
                             plan.highlighted
                               ? 'bg-zinc-50 border border-[#2563EB]'
                               : 'bg-white border border-zinc-200/90'
@@ -933,8 +1000,8 @@ export default function OrcamentoPage() {
 
                             {/* Features List */}
                             <ul className="py-6 space-y-4">
-                              {plan.features.map((feat, idx) => (
-                                <li key={idx} className="flex items-start gap-3">
+                              {plan.features.map((feat, featIdx) => (
+                                <li key={featIdx} className="flex items-start gap-3">
                                   <span
                                     className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
                                       plan.highlighted
@@ -971,27 +1038,39 @@ export default function OrcamentoPage() {
                               <ArrowUpRight className="w-4 h-4 shrink-0" />
                             </a>
                           </div>
-                        </article>
+                        </motion.article>
                       );
                     })}
                   </div>
                 </div>
               </section>
 
-              {/* SECTION 3: Commercial Terms, Guarantees & Final CTA (Light Surface) */}
-              <section id="condicoes" className="py-20 md:py-24 bg-zinc-50 border-b border-zinc-200/70">
+              {/* SECTION 4: Commercial Terms, Guarantees & Final CTA (Light Surface) */}
+              <section id="condicoes" className="py-16 md:py-22 bg-zinc-50 border-b border-zinc-200/70">
                 <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-                  <div className="max-w-2xl mb-12">
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, ease: SCROLL_EASE }}
+                    className="max-w-2xl mb-12"
+                  >
                     <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight mb-3">
                       Condições comerciais e garantias
                     </h2>
                     <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
                       Transparência total sobre prazos, forma de pagamento e suporte após o lançamento.
                     </p>
-                  </div>
+                  </motion.div>
 
                   <div className="grid md:grid-cols-3 gap-6 mb-14">
-                    <div className="bg-white border border-zinc-200/80 rounded-2xl p-6">
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, delay: 0, ease: SCROLL_EASE }}
+                      className="bg-white border border-zinc-200/80 rounded-2xl p-6"
+                    >
                       <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
                         <Clock className="w-5 h-5" />
                       </div>
@@ -1004,24 +1083,40 @@ export default function OrcamentoPage() {
                       <p className="text-zinc-600 text-sm leading-relaxed">
                         Contados a partir da confirmação de entrada e envio dos materiais iniciais no briefing.
                       </p>
-                    </div>
+                    </motion.div>
 
-                    <div className="bg-white border border-zinc-200/80 rounded-2xl p-6">
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, delay: 0.08, ease: SCROLL_EASE }}
+                      className="bg-white border border-zinc-200/80 rounded-2xl p-6"
+                    >
                       <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
                         <ShieldCheck className="w-5 h-5" />
                       </div>
                       <h3 className="text-base font-bold text-zinc-950 mb-1.5">
                         Suporte e garantia
                       </h3>
-                      <p className="text-zinc-900 font-semibold text-sm mb-2 tabular-nums">
-                        {orcamento.garantia}
-                      </p>
+                      <div className="space-y-2.5 text-zinc-900 font-semibold text-sm mb-2 tabular-nums leading-relaxed">
+                        {splitWarrantyParagraphs(orcamento.garantia).map(
+                          (paragraph, idx) => (
+                            <p key={idx}>{paragraph}</p>
+                          )
+                        )}
+                      </div>
                       <p className="text-zinc-600 text-sm leading-relaxed">
                         Acompanhamento técnico para garantir estabilidade, ajustes finos e funcionamento completo.
                       </p>
-                    </div>
+                    </motion.div>
 
-                    <div className="bg-white border border-zinc-200/80 rounded-2xl p-6">
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, delay: 0.16, ease: SCROLL_EASE }}
+                      className="bg-white border border-zinc-200/80 rounded-2xl p-6"
+                    >
                       <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
                         <Calendar className="w-5 h-5" />
                       </div>
@@ -1036,11 +1131,17 @@ export default function OrcamentoPage() {
                           ? `Condições válidas até ${orcamento.validade_proposta}.`
                           : 'Condições válidas conforme disponibilidade de agenda.'}
                       </p>
-                    </div>
+                    </motion.div>
                   </div>
 
                   {/* Final Conversion Strip */}
-                  <div className="bg-white border border-zinc-200 rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 print:hidden">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, ease: SCROLL_EASE }}
+                    className="bg-white border border-zinc-200 rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 print:hidden"
+                  >
                     <div className="max-w-xl">
                       <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight mb-2">
                         Pronto para iniciar o projeto, {orcamento.nome_cliente}?
@@ -1066,7 +1167,7 @@ export default function OrcamentoPage() {
                         <span>Ver portfólio completo</span>
                       </Link>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
               </section>
             </>
@@ -1104,5 +1205,6 @@ export default function OrcamentoPage() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
