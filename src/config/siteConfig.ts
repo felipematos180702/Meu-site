@@ -7,5 +7,5 @@ export const SITE_CONFIG = {
   email: "felipematos180702@gmail.com",
   instagramHandle: "@felipeematso",
   instagramUrl: "https://instagram.com/felipeematso",
-  siteUrl: "https://www.felipematos.com.br",
+  siteUrl: "https://www.felipematso.com.br",
 } as const;

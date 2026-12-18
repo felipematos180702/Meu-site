@@ -1,5 +1,14 @@
+User-agent: WhatsApp
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
 User-agent: *
 Allow: /
 Disallow: /orcamento/
 
-Sitemap: https://www.felipematos.com.br/sitemap.xml
+Sitemap: https://www.felipematso.com.br/sitemap.xml
